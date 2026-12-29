@@ -1,8 +1,28 @@
+
 const Booking = require("../models/Booking");
 
+// CREATE BOOKING
 const createBooking = async (req, res) => {
     try {
-        const booking = new Booking(req.body);
+        const { packageId, persons } = req.body;
+
+        const Package = require("../models/Package");
+
+        const selectedPackage = await Package.findById(packageId);
+
+        if (!selectedPackage) {
+            return res.status(404).json({
+                success: false,
+                message: "Package not found"
+            });
+        }
+
+        const booking = new Booking({
+            user: req.user.id,
+            package: packageId,
+            persons: persons,
+            totalPrice: selectedPackage.price * persons
+        });
 
         await booking.save();
 
@@ -20,11 +40,23 @@ const createBooking = async (req, res) => {
     }
 };
 
+
+// GET BOOKINGS
 const getBookings = async (req, res) => {
     try {
-        const bookings = await Booking.find()
-            .populate("user")
-            .populate("package");
+        let bookings;
+
+        if (req.user.role === "admin") {
+            bookings = await Booking.find()
+                .populate("user", "name email role")
+                .populate("package");
+        } else {
+            bookings = await Booking.find({
+                user: req.user.id
+            })
+                .populate("user", "name email")
+                .populate("package");
+        }
 
         res.json({
             success: true,

@@ -1,8 +1,20 @@
-const User = require("../models/User");
 
+const User = require("../models/User");
+const jwt = require("jsonwebtoken");
+
+// SIGNUP
 const signup = async (req, res) => {
     try {
         const { name, email, password } = req.body;
+
+        const existingUser = await User.findOne({ email });
+
+        if (existingUser) {
+            return res.status(400).json({
+                success: false,
+                message: "Email already exists"
+            });
+        }
 
         const user = new User({
             name,
@@ -12,10 +24,15 @@ const signup = async (req, res) => {
 
         await user.save();
 
-        res.json({
+        res.status(201).json({
             success: true,
             message: "Signup successful",
-            data: user
+            data: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
         });
 
     } catch (error) {
@@ -26,23 +43,40 @@ const signup = async (req, res) => {
     }
 };
 
+
+// LOGIN
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        const user = await User.findOne({ email, password });
+        const user = await User.findOne({ email });
 
-        if (!user) {
+        if (!user || user.password !== password) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
         res.json({
             success: true,
             message: "Login successful",
-            data: user
+            token: token,
+            data: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
         });
 
     } catch (error) {
@@ -53,4 +87,8 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { signup, login };
+
+module.exports = {
+    signup,
+    login
+};

@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -6,7 +7,9 @@ const {
     getBookings
 } = require("../controllers/bookingController");
 
-router.post("/", createBooking);
-router.get("/", getBookings);
+const authMiddleware = require("../middleware/authMiddleware");
+
+router.post("/", authMiddleware, createBooking);
+router.get("/", authMiddleware, getBookings);
 
 module.exports = router;

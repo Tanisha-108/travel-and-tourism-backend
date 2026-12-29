@@ -1,24 +1,40 @@
+
 const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema({
+
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User"
+        ref: "User",
+        required: true
     },
+
     package: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Package"
+        ref: "Package",
+        required: true
     },
+
     bookingDate: {
         type: Date,
         default: Date.now
     },
-    persons: Number,
-    totalPrice: Number,
+
+    persons: {
+        type: Number,
+        required: true
+    },
+
+    totalPrice: {
+        type: Number,
+        required: true
+    },
+
     status: {
         type: String,
         default: "Pending"
     }
+
 });
 
 module.exports = mongoose.model("Booking", bookingSchema);
